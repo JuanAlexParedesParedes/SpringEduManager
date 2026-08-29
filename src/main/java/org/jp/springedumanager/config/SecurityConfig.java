@@ -18,20 +18,26 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                // Desactivamos CSRF solo para las rutas de la API para poder hacer pruebas POST desde Postman
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login").permitAll() // El inicio y el login son públicos
-                        .requestMatchers(HttpMethod.POST, "/cursos").hasRole("ADMIN") // Solo ADMIN guarda cursos
-                        .anyRequest().authenticated() // Todo lo demás requiere estar logueado
+                        .requestMatchers("/", "/login").permitAll()
+                        .requestMatchers("/api/**").authenticated() // La API requiere estar logueado
+                        .requestMatchers(HttpMethod.POST, "/cursos").hasRole("ADMIN")
+                        .anyRequest().authenticated()
                 )
                 .formLogin(login -> login
-                        .loginPage("/login") // Le decimos a Spring que usaremos nuestro propio HTML
-                        .defaultSuccessUrl("/", true) // Al entrar, vamos al index
+                        .loginPage("/login")
+                        .defaultSuccessUrl("/", true)
                         .permitAll()
                 )
                 .logout(logout -> logout
-                        .logoutSuccessUrl("/login?logout") // Al salir, volvevers al login
+                        .logoutSuccessUrl("/login?logout")
                         .permitAll()
-                );
+                )
+                // Habilitamos Basic Auth para poder enviar credenciales desde herramientas como Postman
+                .httpBasic(basic -> {});
+
         return http.build();
     }
 
