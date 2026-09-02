@@ -22,4 +22,14 @@ public class CursoService {
     public void guardar(Curso curso) {
         cursoRepository.save(curso);
     }
+
+    // Buscar curso por ID
+    public Curso obtenerPorId(Long id) {
+        return cursoRepository.findById(id).orElse(null);
+    }
+
+    // Eliminar curso por ID
+    public void eliminar(Long id) {
+        cursoRepository.deleteById(id);
+    }
 }
