@@ -18,12 +18,13 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // Desactivamos CSRF solo para las rutas de la API para poder hacer pruebas POST desde Postman
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login").permitAll()
-                        .requestMatchers("/api/**").authenticated() // La API requiere estar logueado
-                        .requestMatchers(HttpMethod.POST, "/cursos").hasRole("ADMIN")
+                        .requestMatchers("/", "/login", "/css/**", "/js/**").permitAll()
+                        .requestMatchers("/estudiantes/**").hasRole("ADMIN") // Solo ADMIN gestiona estudiantes
+                        .requestMatchers(HttpMethod.POST, "/cursos").hasRole("ADMIN") // Solo ADMIN crea cursos
+                        .requestMatchers("/cursos/**", "/inscripciones/**").authenticated() // Ambos roles pueden ver cursos e inscribirse
+                        .requestMatchers("/api/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .formLogin(login -> login
@@ -35,7 +36,6 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/login?logout")
                         .permitAll()
                 )
-                // Habilitamos Basic Auth para poder enviar credenciales desde herramientas como Postman
                 .httpBasic(basic -> {});
 
         return http.build();

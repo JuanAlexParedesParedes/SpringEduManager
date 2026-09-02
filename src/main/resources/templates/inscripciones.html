@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: plantillaBase(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Gestión de Inscripciones</title>
+</head>
+<body>
+<section>
+    <div class="row">
+        <!-- Formulario de Inscripción (Visible para todos los autenticados) -->
+        <div class="col-md-5 mb-4">
+            <div class="card shadow-sm p-4 bg-white">
+                <h4 class="mb-3 text-primary"><i class="bi bi-journal-plus"></i> Inscribirse a Curso</h4>
+
+                <form th:action="@{/inscripciones}" th:object="${inscripcion}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label"><i class="bi bi-person"></i> Estudiante</label>
+                        <select th:field="*{estudiante.id}" class="form-select" required>
+                            <option value="">-- Seleccione estudiante --</option>
+                            <option th:each="est : ${listaEstudiantes}" th:value="${est.id}" th:text="${est.nombre}"></option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><i class="bi bi-book"></i> Curso</label>
+                        <select th:field="*{curso.id}" class="form-select" required>
+                            <option value="">-- Seleccione curso --</option>
+                            <option th:each="c : ${listaCursos}" th:value="${c.id}" th:text="${c.titulo}"></option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check-circle-fill"></i> Confirmar Inscripción</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tabla de Inscripciones -->
+        <div class="col-md-7">
+            <div class="card shadow-sm p-4 bg-white">
+                <h4 class="mb-3 text-secondary"><i class="bi bi-list-check"></i> Listado de Inscripciones</h4>
+                <table class="table table-striped table-hover align-middle">
+                    <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Estudiante</th>
+                        <th>Curso</th>
+                        <th class="text-center" sec:authorize="hasRole('ADMIN')">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ins : ${listaInscripciones}">
+                        <td th:text="${ins.id}"></td>
+                        <td th:text="${ins.estudiante.nombre}"></td>
+                        <td th:text="${ins.curso.titulo}"></td>
+                        <td class="text-center" sec:authorize="hasRole('ADMIN')">
+                            <a th:href="@{/inscripciones/eliminar/{id}(id=${ins.id})}" class="btn btn-danger btn-sm" onclick="return confirm('¿Eliminar inscripción?')">
+                                <i class="bi bi-trash-fill"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
