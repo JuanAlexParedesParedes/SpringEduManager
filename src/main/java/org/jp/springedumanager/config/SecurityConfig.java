@@ -21,9 +21,11 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/login", "/css/**", "/js/**").permitAll()
-                        .requestMatchers("/estudiantes/**").hasRole("ADMIN") // Solo ADMIN gestiona estudiantes
-                        .requestMatchers(HttpMethod.POST, "/cursos").hasRole("ADMIN") // Solo ADMIN crea cursos
-                        .requestMatchers("/cursos/**", "/inscripciones/**").authenticated() // Ambos roles pueden ver cursos e inscribirse
+                        .requestMatchers("/estudiantes/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/cursos").hasRole("ADMIN")
+                        .requestMatchers("/cursos/**").authenticated()
+                        .requestMatchers("/inscripciones/mis-notas").hasRole("USER")
+                        .requestMatchers("/inscripciones/**").hasRole("ADMIN")
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().authenticated()
                 )
@@ -41,7 +43,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // Creamos dos usuarios en memoria con diferentes roles
     @Bean
     public UserDetailsService userDetailsService() {
         UserDetails admin = User.withDefaultPasswordEncoder()

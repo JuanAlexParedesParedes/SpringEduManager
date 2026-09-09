@@ -6,10 +6,10 @@
 <body>
 <section>
     <div class="row">
-        <!-- Formulario de Inscripción (Visible para todos los autenticados) -->
+        <!-- Formulario de Inscripción y Calificación -->
         <div class="col-md-5 mb-4">
             <div class="card shadow-sm p-4 bg-white">
-                <h4 class="mb-3 text-primary"><i class="bi bi-journal-plus"></i> Inscribirse a Curso</h4>
+                <h4 class="mb-3 text-primary"><i class="bi bi-journal-plus"></i> Registrar Inscripción</h4>
 
                 <form th:action="@{/inscripciones}" th:object="${inscripcion}" method="post">
                     <div class="mb-3">
@@ -28,7 +28,13 @@
                         </select>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check-circle-fill"></i> Confirmar Inscripción</button>
+                    <!-- Nuevo: Campo para registrar o actualizar la calificación -->
+                    <div class="mb-3">
+                        <label class="form-label"><i class="bi bi-award"></i> Calificación</label>
+                        <input type="number" step="0.1" min="1.0" max="7.0" class="form-control" th:field="*{calificacion}" placeholder="Ej. 6.0">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check-circle-fill"></i> Guardar Inscripción</button>
                 </form>
             </div>
         </div>
@@ -43,6 +49,7 @@
                         <th>ID</th>
                         <th>Estudiante</th>
                         <th>Curso</th>
+                        <th>Calificación</th>
                         <th class="text-center" sec:authorize="hasRole('ADMIN')">Acciones</th>
                     </tr>
                     </thead>
@@ -51,6 +58,12 @@
                         <td th:text="${ins.id}"></td>
                         <td th:text="${ins.estudiante.nombre}"></td>
                         <td th:text="${ins.curso.titulo}"></td>
+                        <!-- Muestra la nota o un texto alternativo si está pendiente -->
+                        <td>
+                            <span th:text="${ins.calificacion != null ? ins.calificacion : 'Pendiente'}"
+                                  th:class="${ins.calificacion != null ? 'fw-bold text-success' : 'text-muted'}">
+                            </span>
+                        </td>
                         <td class="text-center" sec:authorize="hasRole('ADMIN')">
                             <a th:href="@{/inscripciones/eliminar/{id}(id=${ins.id})}" class="btn btn-danger btn-sm" onclick="return confirm('¿Eliminar inscripción?')">
                                 <i class="bi bi-trash-fill"></i>

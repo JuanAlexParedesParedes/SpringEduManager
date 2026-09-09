@@ -8,6 +8,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
+import java.util.List;
+
 @Controller
 @RequestMapping("/inscripciones")
 public class InscripcionController {
@@ -31,12 +34,30 @@ public class InscripcionController {
         return "inscripciones";
     }
 
+    @GetMapping("/mis-notas")
+    public String verMisNotas(Model model, Principal principal) {
+        String username = principal.getName();
+
+        List<Inscripcion> misInscripciones = inscripcionService.obtenerTodas().stream()
+                .filter(i -> i.getEstudiante() != null && i.getEstudiante().getEmail().equals(username))
+                .toList();
+
+        double promedio = misInscripciones.stream()
+                .filter(i -> i.getCalificacion() != null)
+                .mapToDouble(Inscripcion::getCalificacion)
+                .average()
+                .orElse(0.0);
+
+        model.addAttribute("misInscripciones", misInscripciones);
+        model.addAttribute("promedioGeneral", Math.round(promedio * 100.0) / 100.0);
+        return "mis-notas";
+    }
+
     @PostMapping
     public String guardarInscripcion(@ModelAttribute Inscripcion inscripcion, Model model) {
         boolean guardadoExitoso = inscripcionService.guardar(inscripcion);
 
         if (!guardadoExitoso) {
-            // Si retorna false, recargamos los datos y enviamos un mensaje de error a la vista
             model.addAttribute("error", "El estudiante ya se encuentra inscrito en este curso.");
             model.addAttribute("listaInscripciones", inscripcionService.obtenerTodas());
             model.addAttribute("inscripcion", inscripcion);

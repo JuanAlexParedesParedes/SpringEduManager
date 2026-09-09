@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html th:replace="~{layout :: plantillaBase(~{::title}, ~{::section})}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Mis Calificaciones</title>
+</head>
+<body>
+<section>
+  <div class="row justify-content-center">
+    <div class="col-md-9">
+      <div class="card shadow-sm p-4 bg-white mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+          <h3 class="text-primary mb-0"><i class="bi bi-award-fill"></i> Mis Calificaciones y Cursos</h3>
+          <div class="bg-light p-3 rounded border text-center">
+            <span class="text-muted d-small">Promedio General</span>
+            <h4 class="fw-bold text-success mb-0" th:text="${promedioGeneral}">0.0</h4>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm p-4 bg-white">
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-dark">
+          <tr>
+            <th>Curso</th>
+            <th class="text-center">Calificación</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:if="${#lists.isEmpty(misInscripciones)}">
+            <td colspan="2" class="text-center text-muted">No estás inscrito en ningún curso actualmente.</td>
+          </tr>
+          <tr th:each="ins : ${misInscripciones}">
+            <td th:text="${ins.curso.titulo}" class="fw-semibold"></td>
+            <td class="text-center">
+                            <span th:text="${ins.calificacion != null ? ins.calificacion : 'Sin calificar'}"
+                                  th:class="${ins.calificacion != null ? 'badge bg-success fs-6' : 'badge bg-secondary fs-6'}">
+                            </span>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>

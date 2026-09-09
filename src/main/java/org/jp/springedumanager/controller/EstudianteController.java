@@ -29,7 +29,6 @@ public class EstudianteController {
         return "redirect:/estudiantes";
     }
 
-    // Nuevo: Cargar datos para editar
     @GetMapping("/editar/{id}")
     public String editarEstudiante(@PathVariable Long id, Model model) {
         model.addAttribute("estudiante", estudianteService.obtenerPorId(id));
@@ -37,7 +36,6 @@ public class EstudianteController {
         return "estudiantes";
     }
 
-    // Nuevo: Eliminar estudiante
     @GetMapping("/eliminar/{id}")
     public String eliminarEstudiante(@PathVariable Long id) {
         estudianteService.eliminar(id);
