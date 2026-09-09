@@ -7,8 +7,8 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-
 public class CursoService {
+
     private final CursoRepository cursoRepository;
 
     public CursoService(CursoRepository cursoRepository) {
@@ -19,16 +19,14 @@ public class CursoService {
         return cursoRepository.findAll();
     }
 
-    public void guardar(Curso curso) {
-        cursoRepository.save(curso);
-    }
-
-    // Buscar curso por ID
     public Curso obtenerPorId(Long id) {
         return cursoRepository.findById(id).orElse(null);
     }
 
-    // Eliminar curso por ID
+    public void guardar(Curso curso) {
+        cursoRepository.save(curso);
+    }
+
     public void eliminar(Long id) {
         cursoRepository.deleteById(id);
     }

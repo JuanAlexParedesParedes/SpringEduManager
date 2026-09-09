@@ -32,8 +32,19 @@ public class InscripcionController {
     }
 
     @PostMapping
-    public String guardarInscripcion(@ModelAttribute Inscripcion inscripcion) {
-        inscripcionService.guardar(inscripcion);
+    public String guardarInscripcion(@ModelAttribute Inscripcion inscripcion, Model model) {
+        boolean guardadoExitoso = inscripcionService.guardar(inscripcion);
+
+        if (!guardadoExitoso) {
+            // Si retorna false, recargamos los datos y enviamos un mensaje de error a la vista
+            model.addAttribute("error", "El estudiante ya se encuentra inscrito en este curso.");
+            model.addAttribute("listaInscripciones", inscripcionService.obtenerTodas());
+            model.addAttribute("inscripcion", inscripcion);
+            model.addAttribute("listaEstudiantes", estudianteService.obtenerTodos());
+            model.addAttribute("listaCursos", cursoService.obtenerTodos());
+            return "inscripciones";
+        }
+
         return "redirect:/inscripciones";
     }
 

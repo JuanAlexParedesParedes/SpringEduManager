@@ -7,12 +7,10 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-
 public class EstudianteService {
 
     private final EstudianteRepository estudianteRepository;
 
-    // Inyección de dependencias por constructor
     public EstudianteService(EstudianteRepository estudianteRepository) {
         this.estudianteRepository = estudianteRepository;
     }
@@ -21,16 +19,14 @@ public class EstudianteService {
         return estudianteRepository.findAll();
     }
 
-    public void guardar(Estudiante estudiante) {
-        estudianteRepository.save(estudiante);
-    }
-
-    // Buscar estudiante por ID (si no existe, retorna null)
     public Estudiante obtenerPorId(Long id) {
         return estudianteRepository.findById(id).orElse(null);
     }
 
-    // Eliminar estudiante por ID
+    public void guardar(Estudiante estudiante) {
+        estudianteRepository.save(estudiante);
+    }
+
     public void eliminar(Long id) {
         estudianteRepository.deleteById(id);
     }
